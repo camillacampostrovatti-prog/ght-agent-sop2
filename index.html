@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agente S&OP do GHT</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-primary: #0b1220;
+            --bg-secondary: #1a1f2e;
+            --bg-card: #141824;
+            --border-color: #2d3748;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            min-height: 100vh;
+        }
+
+        body.light-mode {
+            --bg-primary: #f5f5f5;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --border-color: #e0e0e0;
+            --text-primary: #212121;
+            --text-secondary: #757575;
+        }
+
+        .container-main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header-section {
+            text-align: center;
+            padding: 3rem 0;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .header-section h1 {
+            color: white;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .header-section p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+        }
+
+        .card-custom {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 1rem;
+            padding: 3rem 2rem;
+            text-align: center;
+            background: var(--bg-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent-blue);
+            background: var(--bg-primary);
+        }
+
+        .upload-area.drag-over {
+            border-color: var(--accent-green);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--accent-blue);
+            margin-bottom: 1rem;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            color: white;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            border-color: var(--accent-blue);
+        }
+
+        .chat-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .chat-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .chat-window {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 380px;
+            height: 500px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            display: none;
+            flex-direction: column;
+            z-index: 999;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .chat-window.active {
+            display: flex;
+        }
+
+        .chat-header {
+            padding: 1rem;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            color: white;
+            border-radius: 1rem 1rem 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-body {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            background: var(--bg-secondary);
+        }
+
+        .chat-input-area {
+            padding: 1rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .chat-send {
+            padding: 0.5rem 1rem;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            max-width: 80%;
+        }
+
+        .message.bot {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .message.user {
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            color: white;
+            margin-left: auto;
+        }
+
+        .alert-custom {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 0.5rem;
+            padding: 1rem;
+        }
+
+        .section-hidden {
+            display: none;
+        }
+
+        #loadingOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        #loadingOverlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-left-color: var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .form-control, .form-select {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: var(--bg-secondary);
+            border-color: var(--accent-blue);
+            color: var(--text-primary);
+            box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.25);
+        }
+
+        table {
+            color: var(--text-primary);
+        }
+
+        .table-custom {
+            background: var(--bg-card);
+        }
+
+        .table-custom thead {
+            background: var(--bg-secondary);
+        }
+
+        .table-custom tbody tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .metric-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .metric-card h4 {
+            font-size: 1.75rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: var(--accent-blue);
+        }
+
+        .metric-card p {
+            color: var(--text-secondary);
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        .period-header {
+            background: #1e40af;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem 0.5rem 0 0;
+            font-weight: 500;
+            margin-bottom: 0;
+        }
+
+        .period-content {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 0 0 0.5rem 0.5rem;
+            padding: 1.5rem;
+        }
+
+        .period-info {
+            background: #d4f4ff;
+            color: #0369a1;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        body.light-mode .period-info {
+            background: #d4f4ff;
+            color: #0369a1;
+        }
+
+        .filter-warning {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-orange);
+            color: var(--text-primary);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        body.light-mode .filter-warning {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-orange);
+            color: var(--text-primary);
+        }
+
+        .filter-warning .fa-exclamation-triangle {
+            color: var(--accent-orange);
+        }
+
+        .filter-section {
+            margin-top: 1.5rem;
+        }
+
+        .filter-table {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+
+        .filter-table th {
+            background: var(--bg-secondary);
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .filter-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .btn-add-filter {
+            background: var(--accent-orange);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-add-filter:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-apply-filter {
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-apply-filter:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .rule-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1rem;
+        }
+
+        .rule-box strong { color: var(--accent-green); }
+    </style>
+</head>
+<body>
+    <div class="theme-toggle" onclick="toggleTheme()">
+        <i class="fas fa-sun" id="themeIcon"></i>
+    </div>
+
+    <div class="chat-toggle" onclick="toggleChat()">
+        <i class="fas fa-comments" style="color: white; font-size: 1.5rem;"></i>
+    </div>
+
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header">
+            <h5 style="margin: 0;">Assistente S&OP</h5>
+            <button onclick="toggleChat()" style="background: none; border: none; color: white; font-size: 1.5rem;">×</button>
+        </div>
+        <div class="chat-body" id="chatBody">
+            <div class="message bot">
+                Olá! Sou o assistente do Agente S&OP. Como posso ajudar você hoje?
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Digite sua pergunta..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button class="chat-send" onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <div id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <div class="container-main">
+        <div class="header-section">
+            <i class="fas fa-chart-line" style="font-size: 3rem; color: white; margin-bottom: 1rem;"></i>
+            <h1>Agente S&OP do GHT</h1>
+            <p>Análise estratégica de Vendas e Consultas para geração da Curva ABC e relatório análise_agente.xlsx</p>
+        </div>
+
+        <div class="card-custom">
+            <h3><i class="fas fa-upload me-2"></i> 1. Upload da Base de Dados</h3>
+
+            <div class="alert-custom mb-3">
+                <i class="fas fa-info-circle me-2"></i>
+                O arquivo Excel deve conter as abas <strong>Vendas</strong> e <strong>Consultas</strong>.
+                <div class="mt-2 rule-box">
+                    <div><strong>Regras de consistência implementadas:</strong></div>
+                    <div>• Sem fichas duplicadas (chave única: FICHA)</div>
+                    <div>• PRODUTO e MARCA_CORRESP extraídos exclusivamente da FICHA (primeiro "-")</div>
+                    <div>• FAMÍLIA final = Vendas (primária) e, se vazio, Consultas</div>
+                </div>
+            </div>
+
+            <div class="upload-area" id="uploadArea">
+                <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                <h4>Arraste o arquivo aqui ou clique para selecionar</h4>
+                <p style="color: var(--text-secondary);">Formato aceito: .xlsx</p>
+                <input type="file" id="fileInput" accept=".xlsx" style="display: none;">
+            </div>
+
+            <div id="fileInfo" class="mt-3 section-hidden">
+                <div class="alert-custom" style="border-left: 4px solid var(--accent-green);">
+                    <i class="fas fa-check-circle me-2" style="color: var(--accent-green);"></i>
+                    Arquivo carregado: <strong id="fileName"></strong>
+                </div>
+                <div class="text-center mt-3">
+                    <button class="btn btn-primary-custom btn-lg" onclick="iniciarProcessamento()">
+                        <i class="fas fa-play me-2"></i> INICIAR PROCESSAMENTO
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-custom section-hidden" id="section2">
+            <h3><i class="fas fa-calendar me-2"></i> 2. Período de Análise</h3>
+
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="period-header">
+                        <i class="fas fa-calendar-check me-2"></i> Início do Período
+                    </div>
+                    <div class="period-content">
+                        <label class="form-label"><strong>Mês Inicial</strong></label>
+                        <select class="form-select mb-3" id="mesInicio">
+                            <option value="">Selecione...</option>
+                            <option value="01">Janeiro</option>
+                            <option value="02">Fevereiro</option>
+                            <option value="03">Março</option>
+                            <option value="04">Abril</option>
+                            <option value="05">Maio</option>
+                            <option value="06">Junho</option>
+                            <option value="07">Julho</option>
+                            <option value="08">Agosto</option>
+                            <option value="09">Setembro</option>
+                            <option value="10">Outubro</option>
+                            <option value="11">Novembro</option>
+                            <option value="12">Dezembro</option>
+                        </select>
+
+                        <label class="form-label"><strong>Ano Inicial</strong></label>
+                        <select class="form-select" id="anoInicio">
+                            <option value="">Selecione...</option>
+                            <option value="2023">2023</option>
+                            <option value="2024">2024</option>
+                            <option value="2025">2025</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="period-header" style="background: #1e40af;">
+                        <i class="fas fa-calendar-check me-2"></i> Fim do Período
+                    </div>
+                    <div class="period-content">
+                        <label class="form-label"><strong>Mês Final</strong></label>
+                        <select class="form-select mb-3" id="mesFim">
+                            <option value="">Selecione...</option>
+                            <option value="01">Janeiro</option>
+                            <option value="02">Fevereiro</option>
+                            <option value="03">Março</option>
+                            <option value="04">Abril</option>
+                            <option value="05">Maio</option>
+                            <option value="06">Junho</option>
+                            <option value="07">Julho</option>
+                            <option value="08">Agosto</option>
+                            <option value="09">Setembro</option>
+                            <option value="10">Outubro</option>
+                            <option value="11">Novembro</option>
+                            <option value="12">Dezembro</option>
+                        </select>
+
+                        <label class="form-label"><strong>Ano Final</strong></label>
+                        <select class="form-select" id="anoFim">
+                            <option value="">Selecione...</option>
+                            <option value="2023">2023</option>
+                            <option value="2024">2024</option>
+                            <option value="2025">2025</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="period-info mt-3">
+                <i class="fas fa-info-circle me-2"></i>
+                <strong>Período selecionado:</strong> <span id="periodoSelecionado">-</span>
+            </div>
+        </div>
+
+        <div class="card-custom section-hidden" id="sectionFiltros">
+            <h3><i class="fas fa-filter me-2"></i> 3. Filtros Avançados (Opcional)</h3>
+
+            <div class="filter-warning">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <strong>ATENÇÃO:</strong> Os critérios devem ser escritos exatamente como aparecem na planilha.
+                <div class="mt-2">
+                    <strong>Exemplos:</strong>
+                    <ul class="mb-0 mt-1">
+                        <li>Se na planilha está "F P S" → escreva F P S (com espaços)</li>
+                        <li>Se na planilha está "MATERIAL RODANTE" → escreva MATERIAL RODANTE (maiúsculas)</li>
+                        <li>Se na planilha está "Fortractor Parts" → escreva Fortractor Parts (primeira maiúscula)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <i class="fas fa-info-circle me-2 text-info"></i>
+                Dentro de cada filtro, você pode usar <span class="badge bg-primary">E</span> ou <span class="badge bg-success">OU</span> para combinar os valores.
+                <div style="color: var(--text-secondary); font-size: 0.9rem;" class="mt-1">Observação: quando há mais de um filtro (linhas), eles são combinados por E (AND).</div>
+            </div>
+
+            <div class="form-check mt-3">
+                <input class="form-check-input" type="checkbox" id="checkUsarFiltros" onchange="toggleFiltros()">
+                <label class="form-check-label" for="checkUsarFiltros">
+                    <strong>Desejo adicionar filtros personalizados</strong>
+                </label>
+            </div>
+
+            <div id="filtrosContainer" class="filter-section" style="display: none;">
+                <h5 class="mb-3"><i class="fas fa-cog me-2"></i> Configurar Filtros Personalizados</h5>
+
+                <table class="filter-table" id="filterTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Coluna</th>
+                            <th style="width: 55%;">Valores (separados por vírgula)</th>
+                            <th style="width: 20%;">Lógica</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <select class="form-select">
+                                    <option value="FICHA">FICHA</option>
+                                    <option value="FAMILIA">FAMÍLIA</option>
+                                    <option value="PRODUTO">PRODUTO (derivado da FICHA)</option>
+                                    <option value="MARCA_CORRESP">MARCA (derivada da FICHA)</option>
+                                </select>
+                            </td>
+                            <td>
+                                <input type="text" class="form-control" placeholder="Ex: MATERIAL RODANTE, F P S">
+                            </td>
+                            <td>
+                                <select class="form-select">
+                                    <option value="E">E (todos)</option>
+                                    <option value="OU">OU (pelo menos um)</option>
+                                </select>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="mt-3 d-flex gap-2">
+                    <button class="btn-add-filter" onclick="adicionarFiltro()">
+                        <i class="fas fa-plus me-2"></i> Adicionar Novo Filtro
+                    </button>
+                    <button class="btn-apply-filter" onclick="aplicarFiltros()">
+                        <i class="fas fa-check me-2"></i> Aplicar Filtros
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-custom section-hidden" id="section4">
+            <h3><i class="fas fa-rocket me-2"></i> 4. Geração da Curva ABC</h3>
+
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-lg-8">
+                    <div class="rule-box">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="checkMinMeses" checked onchange="updateMinCriteriaPreview()">
+                            <label class="form-check-label" for="checkMinMeses">
+                                <strong>Aplicar critério mínimo de meses</strong> (padrão recomendado para S&OP)
+                            </label>
+                        </div>
+
+                        <div class="mt-2 d-flex flex-wrap" style="gap:10px; align-items:end;">
+                            <div style="min-width: 260px;">
+                                <label class="form-label" style="margin:0;">Mínimo de meses (base):</label>
+                            </div>
+                            <input type="number" class="form-control" id="minMeses" value="6" min="0" step="1" style="max-width: 120px;" oninput="updateMinCriteriaPreview()">
+                            <select class="form-select" id="minMesesBase" style="max-width: 220px;" onchange="updateMinCriteriaPreview()">
+                                <option value="AMBOS" selected>AMBOS VENDAS/CONSULTAS</option>
+                                <option value="VENDAS">VENDAS</option>
+                                <option value="CONSULTAS">CONSULTAS</option>
+                            </select>
+                        </div>
+
+                        <div class="mt-2" style="color: var(--text-secondary); font-size: 0.9rem;">
+                            Critério aplicado: <span id="minMesesPreview">qtde_meses_com_venda ≥ 6 OU qtde_meses_com_consulta ≥ 6</span>
+                        </div>
+                    </div>
+
+                    <div class="rule-box mt-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="checkMinClientes" onchange="updateMinCriteriaPreview()">
+                            <label class="form-check-label" for="checkMinClientes">
+                                <strong>Aplicar critério mínimo de clientes</strong>
+                            </label>
+                        </div>
+
+                        <div id="minClientesFields" class="mt-2 d-flex flex-wrap" style="gap:10px; align-items:end; display:none;">
+                            <div style="min-width: 260px;">
+                                <label class="form-label" style="margin:0;">Mínimo de clientes (base):</label>
+                            </div>
+                            <input type="number" class="form-control" id="minClientes" value="1" min="0" step="1" style="max-width: 120px;" oninput="updateMinCriteriaPreview()">
+                            <select class="form-select" id="minClientesBase" style="max-width: 220px;" onchange="updateMinCriteriaPreview()">
+                                <option value="AMBOS" selected>AMBOS VENDAS/CONSULTAS</option>
+                                <option value="VENDAS">VENDAS</option>
+                                <option value="CONSULTAS">CONSULTAS</option>
+                            </select>
+                        </div>
+
+                        <div class="mt-2" style="color: var(--text-secondary); font-size: 0.9rem;">
+                            Critério aplicado: <span id="minClientesPreview">(desativado)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-4">
+                    <div class="rule-box" style="height: 100%;">
+                        <div style="font-weight: 600; margin-bottom: 0.5rem;">Regras</div>
+                        <div style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.4;">
+                            • A análise considera o período selecionado e os filtros avançados (se ativados).<br>
+                            • Critérios mínimos (meses/clientes) são aplicados antes da ordenação.<br>
+                            • Ordenado por valor_faturado (desc)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button class="btn btn-primary-custom btn-lg" onclick="gerarAnalise()">
+                    <i class="fas fa-chart-line me-2"></i> GERAR CURVA ABC
+                </button>
+            </div>
+        </div>
+
+        <div class="card-custom section-hidden" id="section5">
+            <h3><i class="fas fa-chart-bar me-2"></i> 5. Resultados da Análise</h3>
+
+            <div class="row mb-4">
+                <div class="col-md-3 mb-3">
+                    <div class="metric-card">
+                        <h4 id="totalFichas">0</h4>
+                        <p>Total de Fichas</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="metric-card">
+                        <h4 id="totalFaturamento">R$ 0,00</h4>
+                        <p>Faturamento Total</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="metric-card">
+                        <h4 id="totalConsultado">R$ 0,00</h4>
+                        <p>Valor Consultado</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="metric-card">
+                        <h4 id="taxaConversao">0,0%</h4>
+                        <p>Taxa de Conversão</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <h5 class="mb-3">Distribuição Curva ABC</h5>
+                    <canvas id="chartPie"></canvas>
+                </div>
+                <div class="col-md-8">
+                    <h5 class="mb-3">Top 10 Fichas por Faturamento</h5>
+                    <canvas id="chartBar"></canvas>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="mb-3">Faturamento vs Valor Consultado (Top 20)</h5>
+                    <canvas id="chartComparison"></canvas>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <h5>Prévia dos Dados (Top 50)</h5>
+                <div class="table-responsive">
+                    <table class="table table-custom table-striped">
+                        <thead>
+                            <tr>
+                                <th>Ficha</th>
+                                <th>Produto</th>
+                                <th>Marca</th>
+                                <th>Família</th>
+                                <th>Clientes Fat.</th>
+                                <th>Faturamento</th>
+                                <th>Meses Venda</th>
+                                <th>Clientes Cons.</th>
+                                <th>Consultado</th>
+                                <th>Meses Cons.</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <button class="btn btn-success btn-lg me-2" onclick="exportarExcel()">
+                    <i class="fas fa-file-excel me-2"></i> Baixar Excel
+                </button>
+                <button class="btn btn-danger btn-lg" onclick="exportarPDF()">
+                    <i class="fas fa-file-pdf me-2"></i> Baixar PDF
+                </button>
+            </div>
+        </div>
+
+        <div style="text-align: center; padding: 2rem 0; color: var(--text-secondary); font-size: 0.9rem;">
+            Desenvolvido pelo Agente S&OP do GHT | Powered by JavaScript, SheetJS & Chart.js
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+    <script>
+        let workbook = null;
+        let dadosVendas = [];
+        let dadosConsultas = [];
+        let curvaABC = [];
+        let chartPie = null;
+        let chartBar = null;
+        let chartComparison = null;
+        let filtrosAplicados = [];
+
+        const N8N_INPUT_URL = "https://camillacardoso.app.n8n.cloud/webhook/sop-input";
+        const N8N_OUTPUT_URL = "https://camillacardoso.app.n8n.cloud/webhook/sop-output";
+        const N8N_CHAT_URL = "https://camillacardoso.app.n8n.cloud/webhook/sop-chat-v2";
+
+        function getSessionId() {
+            let id = localStorage.getItem("sop_session_id");
+            if (!id) {
+                if (window.crypto && crypto.randomUUID) {
+                    id = crypto.randomUUID();
+                } else {
+                    id = "sess_" + Date.now() + "_" + Math.random().toString(16).slice(2);
+                }
+                localStorage.setItem("sop_session_id", id);
+            }
+            return id;
+        }
+
+        async function uploadInputFileToN8N(file) {
+            try {
+                showLoading();
+                const sessionId = getSessionId();
+                const formData = new FormData();
+                formData.append("sessionId", sessionId);
+                formData.append("data", file);
+
+                const res = await fetch(N8N_INPUT_URL, {
+                    method: "POST",
+                    body: formData
+                });
+
+                let data = null;
+                try { data = await res.json(); } catch (e) {}
+
+                if (!res.ok) {
+                    const msg = (data && (data.error || data.message)) ? (data.error || data.message) : ("HTTP " + res.status);
+                    throw new Error(msg);
+                }
+
+                console.log("Upload INPUT OK:", data);
+            } catch (err) {
+                console.error("Erro no upload INPUT:", err);
+                alert("Não consegui enviar o arquivo de entrada para o agente. Detalhe: " + (err?.message || err));
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function uploadOutputWorkbookToN8N(workbookGerado) {
+            try {
+                const sessionId = getSessionId();
+
+                const arrayBuffer = XLSX.write(workbookGerado, {
+                    bookType: "xlsx",
+                    type: "array"
+                });
+
+                const blob = new Blob(
+                    [arrayBuffer],
+                    { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }
+                );
+
+                const formData = new FormData();
+                formData.append("sessionId", sessionId);
+                formData.append("data", blob, "analise_agente_output.xlsx");
+
+                const res = await fetch(N8N_OUTPUT_URL, {
+                    method: "POST",
+                    body: formData
+                });
+
+                let data = null;
+                try { data = await res.json(); } catch (e) {}
+
+                if (!res.ok) {
+                    const msg = (data && (data.error || data.message)) ? (data.error || data.message) : ("HTTP " + res.status);
+                    throw new Error(msg);
+                }
+
+                console.log("Upload OUTPUT OK:", data);
+
+            } catch (err) {
+                console.error("Erro no upload OUTPUT:", err);
+                alert("O Excel foi gerado, mas houve erro ao enviá-lo para o agente. Detalhe: " + (err?.message || err));
+            }
+        }
+
+        document.getElementById('mesInicio').addEventListener('change', atualizarPeriodoSelecionado);
+        document.getElementById('anoInicio').addEventListener('change', atualizarPeriodoSelecionado);
+        document.getElementById('mesFim').addEventListener('change', atualizarPeriodoSelecionado);
+        document.getElementById('anoFim').addEventListener('change', atualizarPeriodoSelecionado);
+
+        function atualizarPeriodoSelecionado() {
+            const mesInicio = document.getElementById('mesInicio').value;
+            const anoInicio = document.getElementById('anoInicio').value;
+            const mesFim = document.getElementById('mesFim').value;
+            const anoFim = document.getElementById('anoFim').value;
+
+            if (mesInicio && anoInicio && mesFim && anoFim) {
+                const meses = ['', 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+                               'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+                const periodoTexto = `${meses[parseInt(mesInicio,10)]}/${anoInicio} a ${meses[parseInt(mesFim,10)]}/${anoFim}`;
+                document.getElementById('periodoSelecionado').textContent = periodoTexto;
+            } else {
+                document.getElementById('periodoSelecionado').textContent = '-';
+            }
+        }
+
+        function adicionarFiltro() {
+            const tbody = document.querySelector('#filterTable tbody');
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td>
+                    <select class="form-select">
+                        <option value="FICHA">FICHA</option>
+                        <option value="FAMILIA">FAMÍLIA</option>
+                        <option value="PRODUTO">PRODUTO (derivado da FICHA)</option>
+                        <option value="MARCA_CORRESP">MARCA (derivada da FICHA)</option>
+                    </select>
+                </td>
+                <td>
+                    <input type="text" class="form-control" placeholder="Ex: MATERIAL RODANTE, F P S">
+                </td>
+                <td>
+                    <select class="form-select">
+                        <option value="E">E (todos)</option>
+                        <option value="OU">OU (pelo menos um)</option>
+                    </select>
+                </td>
+            `;
+            tbody.appendChild(newRow);
+        }
+
+        function aplicarFiltros() {
+            filtrosAplicados = [];
+            const rows = document.querySelectorAll('#filterTable tbody tr');
+            rows.forEach(row => {
+                const coluna = row.querySelector('td:nth-child(1) select').value;
+                const valores = row.querySelector('td:nth-child(2) input').value;
+                const logica = row.querySelector('td:nth-child(3) select').value;
+
+                if (valores.trim()) {
+                    filtrosAplicados.push({
+                        coluna: coluna,
+                        valores: valores.split(',').map(v => v.trim()).filter(Boolean),
+                        logica: logica
+                    });
+                }
+            });
+
+            if (filtrosAplicados.length > 0) {
+                alert(`${filtrosAplicados.length} filtro(s) aplicado(s) com sucesso!`);
+            } else {
+                alert('Nenhum filtro preenchido.');
+            }
+        }
+
+        function normalizeKey(key) {
+            if (!key) return '';
+            return String(key)
+                .toLowerCase()
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9]/g, '');
+        }
+
+        function getField(row, candidates = [], fuzzyTokens = []) {
+            if (!row) return null;
+            const keys = Object.keys(row);
+            const normMap = {};
+            keys.forEach(k => { normMap[normalizeKey(k)] = k; });
+
+            for (const cand of candidates) {
+                if (!cand) continue;
+                if (Object.prototype.hasOwnProperty.call(row, cand) && row[cand] !== null && row[cand] !== undefined) {
+                    return row[cand];
+                }
+                const normCand = normalizeKey(cand);
+                if (normMap[normCand] && row[normMap[normCand]] !== null && row[normMap[normCand]] !== undefined) {
+                    return row[normMap[normCand]];
+                }
+            }
+
+            if (fuzzyTokens && fuzzyTokens.length > 0) {
+                for (const k of keys) {
+                    const nk = normalizeKey(k);
+                    for (const token of fuzzyTokens) {
+                        const nt = normalizeKey(token);
+                        if (nk.includes(nt) && row[k] !== null && row[k] !== undefined) {
+                            return row[k];
+                        }
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        function parseNumber(value) {
+            if (value === null || value === undefined || value === '') return 0;
+            if (typeof value === 'number') return isNaN(value) ? 0 : value;
+
+            let str = String(value).trim();
+            str = str.replace(/R\$/gi, '').replace(/\s/g, '').trim();
+
+            if (str.includes(',') && str.includes('.')) {
+                const lastComma = str.lastIndexOf(',');
+                const lastDot = str.lastIndexOf('.');
+                if (lastComma > lastDot) {
+                    str = str.replace(/\./g, '').replace(',', '.');
+                } else {
+                    str = str.replace(/,/g, '');
+                }
+            } else if (str.includes(',')) {
+                const parts = str.split(',');
+                if (parts.length === 2 && parts[1].length <= 2) {
+                    str = str.replace(/\./g, '').replace(',', '.');
+                } else {
+                    str = str.replace(/,/g, '');
+                }
+            }
+
+            const num = parseFloat(str);
+            return isNaN(num) ? 0 : num;
+        }
+
+        function cleanString(value) {
+            if (value === null || value === undefined) return '';
+            const s = String(value).trim();
+            if (['nan','none','nat','undefined'].includes(s.toLowerCase())) return '';
+            return s;
+        }
+
+        function normalizeText(value) {
+            return cleanString(value).toUpperCase();
+        }
+
+        function parsePeriodoYYYYMM(v) {
+            if (v === null || v === undefined || v === '') return 0;
+
+            if (typeof v === 'number' && isFinite(v)) {
+                const n = Math.trunc(v);
+                if (n >= 190001 && n <= 299912) return n;
+                return 0;
+            }
+
+            const s = String(v).trim();
+            if (/^\d{6}$/.test(s)) return parseInt(s, 10);
+
+            const m1 = s.match(/^(\d{4})[-/](\d{2})$/);
+            if (m1) return parseInt(m1[1] + m1[2], 10);
+
+            const m2 = s.match(/^(\d{2})[-/](\d{4})$/);
+            if (m2) return parseInt(m2[2] + m2[1], 10);
+
+            const digits = s.replace(/[^0-9]/g, '');
+            if (digits.length >= 6) return parseInt(digits.slice(0,6), 10);
+
+            return 0;
+        }
+
+        function splitFichaProdutoMarca(fichaRaw) {
+            const ficha = cleanString(fichaRaw);
+            if (!ficha) return { ficha: '', produto: '', marca_corresp: '' };
+
+            const idx = ficha.indexOf('-');
+            if (idx === -1) {
+                return { ficha, produto: ficha.trim(), marca_corresp: '' };
+            }
+
+            const produto = ficha.slice(0, idx).trim();
+            const marca = ficha.slice(idx + 1).trim();
+            return { ficha, produto, marca_corresp: marca };
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('themeIcon');
+            if (body.classList.contains('light-mode')) {
+                body.classList.remove('light-mode');
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                body.classList.add('light-mode');
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        }
+
+        function toggleFiltros() {
+            const checkbox = document.getElementById('checkUsarFiltros');
+            const container = document.getElementById('filtrosContainer');
+            container.style.display = checkbox.checked ? 'block' : 'none';
+        }
+
+        function updateMinCriteriaPreview() {
+            const chkMeses = document.getElementById('checkMinMeses');
+            const minMeses = document.getElementById('minMeses');
+            const baseMeses = document.getElementById('minMesesBase');
+            const previewMeses = document.getElementById('minMesesPreview');
+
+            if (chkMeses && minMeses && baseMeses && previewMeses) {
+                const on = !!chkMeses.checked;
+                const n = Math.max(0, parseInt(minMeses.value || '0', 10) || 0);
+                const base = (baseMeses.value || 'AMBOS');
+
+                let txt;
+                if (base === 'VENDAS') {
+                    txt = `qtde_meses_com_venda ≥ ${n}`;
+                } else if (base === 'CONSULTAS') {
+                    txt = `qtde_meses_com_consulta ≥ ${n}`;
+                } else {
+                    txt = `qtde_meses_com_venda ≥ ${n} OU qtde_meses_com_consulta ≥ ${n}`;
+                }
+
+                previewMeses.textContent = on ? txt : '(desativado)';
+            }
+
+            const chkCli = document.getElementById('checkMinClientes');
+            const fieldsCli = document.getElementById('minClientesFields');
+            const minCli = document.getElementById('minClientes');
+            const baseCli = document.getElementById('minClientesBase');
+            const previewCli = document.getElementById('minClientesPreview');
+
+            if (chkCli && fieldsCli) {
+                fieldsCli.style.display = chkCli.checked ? 'flex' : 'none';
+            }
+
+            if (chkCli && minCli && baseCli && previewCli) {
+                const on = !!chkCli.checked;
+                const n = Math.max(0, parseInt(minCli.value || '0', 10) || 0);
+                const base = (baseCli.value || 'AMBOS');
+
+                let txt;
+                if (base === 'VENDAS') {
+                    txt = `qtde_clientes_faturados ≥ ${n}`;
+                } else if (base === 'CONSULTAS') {
+                    txt = `qtde_clientes_consulta ≥ ${n}`;
+                } else {
+                    txt = `qtde_clientes_faturados ≥ ${n} OU qtde_clientes_consulta ≥ ${n}`;
+                }
+
+                previewCli.textContent = on ? txt : '(desativado)';
+            }
+        }
+
+        function toggleChat() {
+            const chatWindow = document.getElementById('chatWindow');
+            chatWindow.classList.toggle('active');
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            const chatBody = document.getElementById('chatBody');
+
+            const userMsg = document.createElement('div');
+            userMsg.className = 'message user';
+            userMsg.textContent = message;
+            chatBody.appendChild(userMsg);
+            input.value = '';
+            chatBody.scrollTop = chatBody.scrollHeight;
+
+            const overlay = document.getElementById('loadingOverlay');
+            if (overlay) overlay.style.display = 'flex';
+
+            const botMsg = document.createElement('div');
+            botMsg.className = 'message bot';
+            botMsg.textContent = 'Processando...';
+            chatBody.appendChild(botMsg);
+            chatBody.scrollTop = chatBody.scrollHeight;
+
+            try {
+                const res = await fetch(N8N_CHAT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        sessionId: getSessionId(),
+                        message: message
+                    })
+                });
+
+                let data = null;
+                try { data = await res.json(); } catch (e) {}
+
+                if (!res.ok) {
+                    const msg = (data && (data.error || data.message)) ? (data.error || data.message) : ("HTTP " + res.status);
+                    throw new Error(msg);
+                }
+
+                const answer = (data && data.answer) ? data.answer : "(sem resposta do agente)";
+                botMsg.textContent = answer;
+
+            } catch (err) {
+                console.error("Erro no chat:", err);
+                botMsg.textContent = "Erro ao chamar o agente. Detalhe: " + (err?.message || err);
+            } finally {
+                if (overlay) overlay.style.display = 'none';
+                chatBody.scrollTop = chatBody.scrollHeight;
+            }
+        }
+
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        uploadArea.addEventListener('click', () => fileInput.click());
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('drag-over');
+        });
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            if (!file.name.endsWith('.xlsx')) {
+                alert('Por favor, envie um arquivo .xlsx');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    workbook = XLSX.read(data, { type: 'array' });
+
+                    if (!workbook.SheetNames.includes('Vendas') || !workbook.SheetNames.includes('Consultas')) {
+                        throw new Error('O arquivo deve conter as abas "Vendas" e "Consultas"');
+                    }
+
+                    document.getElementById('fileName').textContent = file.name;
+                    document.getElementById('fileInfo').classList.remove('section-hidden');
+
+                    uploadInputFileToN8N(file);
+
+                } catch (error) {
+                    alert('Erro ao processar arquivo. Verifique se ele contém as abas Vendas e Consultas.');
+                    console.error(error);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function iniciarProcessamento() {
+            if (!workbook) {
+                alert('Por favor, carregue um arquivo primeiro');
+                return;
+            }
+
+            showLoading();
+
+            setTimeout(() => {
+                try {
+                    const sheetVendas = workbook.Sheets['Vendas'];
+                    const sheetConsultas = workbook.Sheets['Consultas'];
+
+                    if (!sheetVendas || !sheetConsultas) {
+                        throw new Error('Aba Vendas ou Consultas não encontrada');
+                    }
+
+                    const jsonVendas = XLSX.utils.sheet_to_json(sheetVendas, { defval: null, raw: true });
+                    const jsonConsultas = XLSX.utils.sheet_to_json(sheetConsultas, { defval: null, raw: true });
+
+                    if (!jsonVendas || jsonVendas.length === 0) throw new Error('A aba "Vendas" está vazia');
+                    if (!jsonConsultas || jsonConsultas.length === 0) throw new Error('A aba "Consultas" está vazia');
+
+                    dadosVendas = jsonVendas.map(row => {
+                        const ficha = cleanString(getField(row, ['FICHA', 'ficha']));
+                        const periodo = parsePeriodoYYYYMM(getField(row, ['PERIODO', 'periodo', 'PERÍODO'], ['period']));
+                        const cliente = cleanString(getField(row, ['COD_CLIENTE', 'COD CLIENTE', 'CLIENTE', 'cod_cliente'], ['client']));
+                        const familia = normalizeText(getField(row, ['FAMÍLIA', 'FAMILIA', 'família', 'familia'], ['famil']));
+                        const faturamento = parseNumber(getField(row, ['FATURAMENTO', 'VLR_FATURADO', 'VLR FATURADO', 'VALOR FATURADO'], ['fatur']));
+
+                        return {
+                            FICHA: ficha,
+                            PERIODO: periodo,
+                            COD_CLIENTE: cliente,
+                            FAMILIA: familia,
+                            FATURAMENTO: faturamento
+                        };
+                    });
+
+                    dadosConsultas = jsonConsultas.map(row => {
+                        const ficha = cleanString(getField(row, ['FICHA', 'ficha']));
+                        const periodo = parsePeriodoYYYYMM(getField(row, ['PERIODO', 'periodo', 'PERÍODO'], ['period']));
+                        const cliente = cleanString(getField(row, ['COD_CLIENTE', 'COD CLIENTE', 'CLIENTE', 'cod_cliente'], ['client']));
+                        const familia = normalizeText(getField(row, ['FAMÍLIA', 'FAMILIA', 'família', 'familia'], ['famil']));
+                        const consultado = parseNumber(getField(row, ['VALOR CONSULTADO', 'VALOR_CONSULTADO', 'VLR CONSULTADO', 'VLR_CONSULTADO'], ['consult']));
+
+                        return {
+                            FICHA: ficha,
+                            PERIODO: periodo,
+                            COD_CLIENTE: cliente,
+                            FAMILIA: familia,
+                            VALOR_CONSULTADO: consultado
+                        };
+                    });
+
+                    document.getElementById('section2').classList.remove('section-hidden');
+                    document.getElementById('sectionFiltros').classList.remove('section-hidden');
+                    document.getElementById('section4').classList.remove('section-hidden');
+
+                    hideLoading();
+                    alert('Arquivo processado com sucesso! Configure o período e gere a análise.');
+
+                } catch (error) {
+                    hideLoading();
+                    alert('Não foi possível processar o arquivo. Verifique se as colunas obrigatórias existem e se o PERIODO está no formato AAAAMM.');
+                    console.error(error);
+                }
+            }, 300);
+        }
+
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.add('active');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('active');
+        }
+
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(value || 0);
+        }
+
+        function aplicaFiltros(rows) {
+            if (!filtrosAplicados || filtrosAplicados.length === 0) return rows;
+
+            return rows.filter(row => {
+                for (const filtro of filtrosAplicados) {
+                    const col = filtro.coluna;
+                    const tokens = (filtro.valores || []).map(v => normalizeText(v)).filter(Boolean);
+                    if (tokens.length === 0) continue;
+
+                    let fieldVal = '';
+                    if (col === 'FICHA') fieldVal = normalizeText(row.FICHA);
+                    else if (col === 'FAMILIA') fieldVal = normalizeText(row.FAMILIA);
+                    else if (col === 'PRODUTO') fieldVal = normalizeText(splitFichaProdutoMarca(row.FICHA).produto);
+                    else if (col === 'MARCA_CORRESP') fieldVal = normalizeText(splitFichaProdutoMarca(row.FICHA).marca_corresp);
+                    else fieldVal = normalizeText(row[col]);
+
+                    let ok;
+                    if (filtro.logica === 'E') ok = tokens.every(t => fieldVal.includes(t));
+                    else ok = tokens.some(t => fieldVal.includes(t));
+
+                    if (!ok) return false;
+                }
+                return true;
+            });
+        }
+
+        function gerarAnalise() {
+            if (!dadosVendas.length && !dadosConsultas.length) {
+                alert('Por favor, carregue e processe um arquivo primeiro');
+                return;
+            }
+
+            showLoading();
+
+            setTimeout(() => {
+                try {
+                    const mesInicio = document.getElementById('mesInicio').value;
+                    const anoInicio = document.getElementById('anoInicio').value;
+                    const mesFim = document.getElementById('mesFim').value;
+                    const anoFim = document.getElementById('anoFim').value;
+
+                    if (!mesInicio || !anoInicio || !mesFim || !anoFim) {
+                        hideLoading();
+                        alert('Por favor, selecione o período de análise completo');
+                        return;
+                    }
+
+                    const periodoInicioInt = parseInt(anoInicio + mesInicio, 10);
+                    const periodoFimInt = parseInt(anoFim + mesFim, 10);
+
+                    if (periodoFimInt < periodoInicioInt) {
+                        hideLoading();
+                        alert('O período final não pode ser menor que o período inicial.');
+                        return;
+                    }
+
+                    let vendasFiltradas = dadosVendas.filter(r => r.PERIODO && r.PERIODO >= periodoInicioInt && r.PERIODO <= periodoFimInt);
+                    let consultasFiltradas = dadosConsultas.filter(r => r.PERIODO && r.PERIODO >= periodoInicioInt && r.PERIODO <= periodoFimInt);
+
+                    if (document.getElementById('checkUsarFiltros').checked && filtrosAplicados.length > 0) {
+                        vendasFiltradas = aplicaFiltros(vendasFiltradas);
+                        consultasFiltradas = aplicaFiltros(consultasFiltradas);
+                    }
+
+                    const mapV = new Map();
+                    for (const r of vendasFiltradas) {
+                        const ficha = cleanString(r.FICHA);
+                        if (!ficha) continue;
+
+                        if (!mapV.has(ficha)) {
+                            mapV.set(ficha, {
+                                ficha,
+                                familia_vendas: cleanString(r.FAMILIA),
+                                faturamento: 0,
+                                clientes: new Set(),
+                                meses: new Set()
+                            });
+                        }
+
+                        const it = mapV.get(ficha);
+                        it.faturamento += (r.FATURAMENTO || 0);
+
+                        const cli = cleanString(r.COD_CLIENTE);
+                        if (cli && cli !== '0') it.clientes.add(cli);
+
+                        if (r.PERIODO) it.meses.add(r.PERIODO);
+
+                        if (!it.familia_vendas && r.FAMILIA) it.familia_vendas = cleanString(r.FAMILIA);
+                    }
+
+                    const mapC = new Map();
+                    for (const r of consultasFiltradas) {
+                        const ficha = cleanString(r.FICHA);
+                        if (!ficha) continue;
+
+                        if (!mapC.has(ficha)) {
+                            mapC.set(ficha, {
+                                ficha,
+                                familia_consultas: cleanString(r.FAMILIA),
+                                consultado: 0,
+                                clientes: new Set(),
+                                meses: new Set()
+                            });
+                        }
+
+                        const it = mapC.get(ficha);
+                        it.consultado += (r.VALOR_CONSULTADO || 0);
+
+                        const cli = cleanString(r.COD_CLIENTE);
+                        if (cli && cli !== '0') it.clientes.add(cli);
+
+                        if (r.PERIODO) it.meses.add(r.PERIODO);
+
+                        if (!it.familia_consultas && r.FAMILIA) it.familia_consultas = cleanString(r.FAMILIA);
+                    }
+
+                    const fichasSet = new Set([...mapV.keys(), ...mapC.keys()]);
+
+                    curvaABC = Array.from(fichasSet).map(ficha => {
+                        const v = mapV.get(ficha);
+                        const c = mapC.get(ficha);
+
+                        const pm = splitFichaProdutoMarca(ficha);
+                        const familiaFinal = cleanString(v?.familia_vendas) || cleanString(c?.familia_consultas);
+
+                        const valor_faturado = Math.round(((v ? v.faturamento : 0) || 0) * 100) / 100;
+                        const valor_consultado = Math.round(((c ? c.consultado : 0) || 0) * 100) / 100;
+
+                        return {
+                            ficha: ficha,
+                            produto: pm.produto,
+                            marca_corresp: pm.marca_corresp,
+                            família: familiaFinal,
+                            qtde_clientes_faturados: v ? v.clientes.size : 0,
+                            valor_faturado: valor_faturado,
+                            qtde_meses_com_venda: v ? v.meses.size : 0,
+                            qtde_clientes_consulta: c ? c.clientes.size : 0,
+                            valor_consultado: valor_consultado,
+                            qtde_meses_com_consulta: c ? c.meses.size : 0
+                        };
+                    });
+
+                    const seen = new Set();
+                    curvaABC = curvaABC.filter(r => {
+                        const key = cleanString(r.ficha);
+                        if (!key) return false;
+                        if (seen.has(key)) return false;
+                        seen.add(key);
+                        return true;
+                    });
+
+                    const aplicarMinMeses = document.getElementById('checkMinMeses')?.checked;
+                    let minMeses = parseInt(document.getElementById('minMeses')?.value, 10);
+                    if (!isFinite(minMeses) || minMeses < 0) minMeses = 0;
+                    const baseMeses = document.getElementById('minMesesBase')?.value || 'AMBOS';
+
+                    const aplicarMinClientes = document.getElementById('checkMinClientes')?.checked;
+                    let minClientes = parseInt(document.getElementById('minClientes')?.value, 10);
+                    if (!isFinite(minClientes) || minClientes < 0) minClientes = 0;
+                    const baseClientes = document.getElementById('minClientesBase')?.value || 'AMBOS';
+
+                    if (aplicarMinMeses && minMeses > 0) {
+                        curvaABC = curvaABC.filter(r => {
+                            const okVenda = (r.qtde_meses_com_venda >= minMeses);
+                            const okCons = (r.qtde_meses_com_consulta >= minMeses);
+                            if (baseMeses === 'VENDAS') return okVenda;
+                            if (baseMeses === 'CONSULTAS') return okCons;
+                            return (okVenda || okCons);
+                        });
+                    }
+
+                    if (aplicarMinClientes && minClientes > 0) {
+                        curvaABC = curvaABC.filter(r => {
+                            const okFat = (r.qtde_clientes_faturados >= minClientes);
+                            const okConsCli = (r.qtde_clientes_consulta >= minClientes);
+                            if (baseClientes === 'VENDAS') return okFat;
+                            if (baseClientes === 'CONSULTAS') return okConsCli;
+                            return (okFat || okConsCli);
+                        });
+                    }
+
+                    curvaABC.sort((a, b) => (b.valor_faturado - a.valor_faturado) || (b.valor_consultado - a.valor_consultado));
+
+                    displayResults();
+                    hideLoading();
+
+                } catch (error) {
+                    hideLoading();
+                    alert('Não foi possível gerar a análise. Revise o período, filtros e o formato do arquivo.');
+                    console.error(error);
+                }
+            }, 250);
+        }
+
+        function displayResults() {
+            document.getElementById('section5').classList.remove('section-hidden');
+
+            const totalFichas = curvaABC.length;
+            const totalFaturamento = curvaABC.reduce((sum, item) => sum + (item.valor_faturado || 0), 0);
+            const totalConsultado = curvaABC.reduce((sum, item) => sum + (item.valor_consultado || 0), 0);
+            const taxaConversao = totalConsultado > 0 ? (totalFaturamento / totalConsultado * 100) : 0;
+
+            document.getElementById('totalFichas').textContent = totalFichas;
+            document.getElementById('totalFaturamento').textContent = formatCurrency(totalFaturamento);
+            document.getElementById('totalConsultado').textContent = formatCurrency(totalConsultado);
+            document.getElementById('taxaConversao').textContent = taxaConversao.toFixed(1) + '%';
+
+            const counts = { A: 0, B: 0, C: 0 };
+            let acumulado = 0;
+            const total = totalFaturamento || 0;
+
+            curvaABC.forEach(item => {
+                acumulado += (item.valor_faturado || 0);
+                const percentual = total > 0 ? (acumulado / total) * 100 : 0;
+                if (percentual <= 80) counts.A++;
+                else if (percentual <= 95) counts.B++;
+                else counts.C++;
+            });
+
+            createCharts(counts);
+            fillTable();
+        }
+
+        function createCharts(counts) {
+            if (chartPie) chartPie.destroy();
+            if (chartBar) chartBar.destroy();
+            if (chartComparison) chartComparison.destroy();
+
+            const ctxPie = document.getElementById('chartPie').getContext('2d');
+            chartPie = new Chart(ctxPie, {
+                type: 'pie',
+                data: {
+                    labels: ['Classe A', 'Classe B', 'Classe C'],
+                    datasets: [{
+                        data: [counts.A, counts.B, counts.C],
+                        backgroundColor: ['#10b981', '#f59e0b', '#ef4444']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+
+            const top10 = curvaABC.slice(0, 10);
+            const ctxBar = document.getElementById('chartBar').getContext('2d');
+            chartBar = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: top10.map(item => item.ficha),
+                    datasets: [{
+                        label: 'Faturamento',
+                        data: top10.map(item => item.valor_faturado),
+                        backgroundColor: '#3b82f6'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            const top20 = curvaABC.slice(0, 20);
+            const ctxComparison = document.getElementById('chartComparison').getContext('2d');
+            chartComparison = new Chart(ctxComparison, {
+                type: 'bar',
+                data: {
+                    labels: top20.map(item => item.ficha),
+                    datasets: [
+                        {
+                            label: 'Faturamento',
+                            data: top20.map(item => item.valor_faturado),
+                            backgroundColor: '#3b82f6'
+                        },
+                        {
+                            label: 'Valor Consultado',
+                            data: top20.map(item => item.valor_consultado),
+                            backgroundColor: '#10b981'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        function fillTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            const top50 = curvaABC.slice(0, 50);
+            top50.forEach((item) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.ficha}</td>
+                    <td>${item.produto}</td>
+                    <td>${item.marca_corresp}</td>
+                    <td>${item.família}</td>
+                    <td>${item.qtde_clientes_faturados}</td>
+                    <td>${formatCurrency(item.valor_faturado)}</td>
+                    <td>${item.qtde_meses_com_venda}</td>
+                    <td>${item.qtde_clientes_consulta}</td>
+                    <td>${formatCurrency(item.valor_consultado)}</td>
+                    <td>${item.qtde_meses_com_consulta}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function exportarExcel() {
+            if (!curvaABC.length) {
+                alert('Gere a análise primeiro');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const colunas = [
+                    'ficha',
+                    'produto',
+                    'marca_corresp',
+                    'família',
+                    'qtde_clientes_faturados',
+                    'valor_faturado',
+                    'qtde_meses_com_venda',
+                    'qtde_clientes_consulta',
+                    'valor_consultado',
+                    'qtde_meses_com_consulta'
+                ];
+
+                const rows = curvaABC.map(r => {
+                    const out = {};
+                    colunas.forEach(c => out[c] = (r[c] ?? ''));
+                    return out;
+                });
+
+                const ws = XLSX.utils.json_to_sheet(rows, { header: colunas });
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Análise');
+
+                XLSX.writeFile(wb, 'análise_agente.xlsx');
+
+                await uploadOutputWorkbookToN8N(wb);
+
+            } catch (err) {
+                console.error("Erro ao exportar/enviar Excel:", err);
+                alert("Erro ao gerar ou enviar o Excel. Detalhe: " + (err?.message || err));
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function exportarPDF() {
+            if (!curvaABC.length) {
+                alert('Gere a análise primeiro');
+                return;
+            }
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('landscape');
+            doc.text('Relatório Curva ABC - Agente S&OP', 14, 20);
+            doc.text('Data: ' + new Date().toLocaleDateString('pt-BR'), 14, 30);
+
+            const headers = ['Ficha', 'Produto', 'Marca', 'Família', 'Clientes Fat.', 'Faturamento', 'Meses Venda', 'Clientes Cons.', 'Consultado', 'Meses Cons.'];
+            const data = curvaABC.slice(0, 50).map(item => [
+                item.ficha,
+                item.produto,
+                item.marca_corresp,
+                item.família,
+                item.qtde_clientes_faturados,
+                formatCurrency(item.valor_faturado),
+                item.qtde_meses_com_venda,
+                item.qtde_clientes_consulta,
+                formatCurrency(item.valor_consultado),
+                item.qtde_meses_com_consulta
+            ]);
+
+            doc.autoTable({
+                startY: 40,
+                head: [headers],
+                body: data,
+                styles: { fontSize: 8 }
+            });
+
+            doc.save('relatorio_analise_agente.pdf');
+        }
+
+        atualizarPeriodoSelecionado();
+        try { updateMinCriteriaPreview(); } catch (e) {}
+    </script>
+</body>
+</html>
